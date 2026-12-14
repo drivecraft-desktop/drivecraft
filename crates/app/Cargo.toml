@@ -1,0 +1,52 @@
+[package]
+name = "drivecraft"
+description = "An open source OneDrive client on top of rclone."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+drivecraft-core.workspace = true
+# Crash-safe write of the GPU record (gpu.rs).
+craft-atomic.workspace = true
+eframe = { version = "0.38", features = ["persistence"] }
+jiff = "1"
+resvg = "0.50"
+# The folder dialog (pages.rs, Change…). It does not stop the event loop:
+# on macOS, a blocking dialog lets winit handle an event inside another
+# one, and the app aborts.
+# It takes rfd 0.17.2 (not 0.18), so DriveCraft has no rfd dependency of its own.
+craft-dialogs.workspace = true
+
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+tray-icon = "0.28"
+
+# Start at login: the Run key of the current user (autostart.rs).
+[target.'cfg(windows)'.dependencies]
+windows-registry = "0.101"
+
+# Start at login in a Flatpak: the Background portal (autostart.rs).
+[target.'cfg(target_os = "linux")'.dependencies]
+# zbus 5, not 6: ksni and craft-dialogs use zbus 5, and a second zbus would
+# double the D-Bus code.
+zbus = "5"
+# dlopen of the libraries that the AppImage brings (bundled.rs).
+libc = "0.2"
+# The tray icon: StatusNotifierItem over D-Bus, without GTK (tray.rs).
+# async-io is the runtime of zbus, so no second runtime.
+ksni = { version = "0.3", default-features = false, features = ["async-io", "blocking"] }
+
+# Shows the Dock icon only while the window is open (main.rs, set_dock_icon).
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSResponder", "NSRunningApplication"] }
+
+[build-dependencies]
+sha2 = "0.11"
+# The icon and the version information of DriveCraft.exe (build.rs).
+winresource = "0.1"
+ureq = "3"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+egui_kittest = { version = "0.38", features = ["wgpu", "snapshot"] }

@@ -1,0 +1,48 @@
+[package]
+name = "drivecraft-core"
+description = "Sync logic and rclone control for DriveCraft. The core has no UI code."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+base64 = "0.23"
+dirs = "7"
+toml = "1"
+unicode-normalization = "0.1.26"
+# The certificates of the system (rclone.rs, tls), as rclone uses them.
+ureq = { version = "3", features = ["json", "platform-verifier"] }
+md-5 = "0.11"
+# The password of the local rclone API (rclone.rs, random_token).
+getrandom = "0.4"
+# Sign out with "Move the folder to the Trash" (engine.rs, move_to_trash).
+trash = "5.4"
+# The time of the sign-in errors in the log (engine.rs, log_config_error).
+jiff = "1"
+# The UI text in the language of the user: lookup, CLDR plurals, the system
+# language, and language names (i18n.rs). The Craft apps use the same crate.
+# Its CLDR data fits ICU4X 2.3, so it keeps the icu_* crates at 2.3 (`~2.3`),
+# also for url and idna in Cargo.lock.
+craft-i18n.workspace = true
+# Crash-safe file writes: the settings, the filter rules (settings.rs,
+# engine.rs) and the GPU record (app, gpu.rs).
+craft-atomic.workspace = true
+
+# The SSH key of this computer for an SFTP account (sftp.rs): an ed25519 key
+# pair, and the fingerprint of the host key of the server.
+ssh-key = { version = "0.7", features = ["ed25519", "getrandom"] }
+# The name of this computer in the comment of the SSH key (sftp.rs).
+gethostname = "1"
+# The removal of a folder without files at a fast switch-off
+# (settings.rs, remove_copy_without_files): each operation stays in the
+# folder handle that DriveCraft opened, also when another process changes
+# a path during the removal.
+cap-std = "4"
+# `open_dir_nofollow`: cap-std opens a folder through a link in it.
+cap-primitives = "4"
+
+[target.'cfg(windows)'.dependencies]
+windows-registry = "0.101"
